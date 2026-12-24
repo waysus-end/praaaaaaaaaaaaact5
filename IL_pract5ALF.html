@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Обесп. без. веб-прил.</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #000;
+            color: #fff;
+            line-height: 1.4;
+            padding: 10px;
+            max-width: 448px;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            padding: 5px;
+        }
+        
+        .questions-list {
+            margin-top: 5px;
+        }
+        
+        .question-item {
+            background-color: #1c1c1e;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            border-left: 4px solid #0a84ff;
+        }
+        
+        .question-header {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .question-title {
+            font-size: 16px;
+            font-weight: 500;
+            flex: 1;
+        }
+        
+        .toggle-icon {
+            color: #0a84ff;
+            font-size: 18px;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+        
+        .answer-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background-color: #2c2c2e;
+        }
+        
+        .answer-text {
+            padding: 15px;
+            font-size: 15px;
+            color: #ddd;
+            border-top: 1px solid #333;
+            white-space: normal;
+            overflow-wrap: break-word;
+        }
+        
+        .question-item.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .question-item.active .answer-content {
+            max-height: 2000px; /* Увеличил для полного отображения ответов */
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .control-btn {
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        /* Адаптация для очень маленьких экранов */
+        @media (max-width: 400px) {
+            body {
+                padding: 8px;
+            }
+            
+            .question-header {
+                padding: 12px;
+            }
+            
+            .question-title {
+                font-size: 15px;
+            }
+            
+            .answer-text {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .control-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+        }
+        
+        /* Темная тема по умолчанию */
+        @media (prefers-color-scheme: light) {
+            body {
+                background-color: #f2f2f7;
+                color: #000;
+            }
+            
+            .question-item {
+                background-color: #fff;
+                border-left-color: #007aff;
+            }
+            
+            .answer-content {
+                background-color: #f2f2f7;
+                border-top-color: #c7c7cc;
+            }
+            
+            .answer-text {
+                color: #333;
+            }
+            
+            .control-btn {
+                background-color: #e5e5ea;
+                color: #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="questions-list" id="questions-container">
+            <!-- Вопросы будут добавлены через JavaScript -->
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" id="collapse-all">Свернуть все</button>
+        </div>
+    </div>
+
+    <script>
+        // Данные вопросов и ответов
+        const questionsData = [
+    { question: "Теория 'проект. и разраб. веб-прил.'" },
+    { id: 1, question: "1. Отображение товара по ?id_product=", answer: `<pre><code>&lt;?php require ''db.php'';<br>$id = (int)($_GET[''id_product''] ?? 0);<br>$stmt = $pdo-&gt;prepare(''SELECT * FROM product WHERE id = ?'');<br>$stmt-&gt;execute([$id]);<br>$p = $stmt-&gt;fetch(PDO::FETCH_ASSOC);<br>if (!$p) { echo ''Товар не найден''; exit; }<br>?&gt;<br>&lt;h1&gt;&lt;?= htmlspecialchars($p[''name'']) ?&gt;&lt;/h1&gt;<br>&lt;img src=''images/&lt;?= htmlspecialchars($p[''image'']) ?&gt;'' width=''200''&gt;<br>&lt;p&gt;&lt;?= htmlspecialchars($p[''description'']) ?&gt;&lt;/p&gt;<br>&lt;p&gt;Цена: &lt;?= $p[''price''] ?&gt; руб. Скидка: &lt;?= $p[''discount''] ?&gt;%&lt;/p&gt;</code></pre>` },
+    { id: 2, question: "2. Форма + запись пользователя в БД", answer: `<pre><code>&lt;?php require ''db.php'';<br>if ($_SERVER[''REQUEST_METHOD''] === ''POST'') {<br>    $stmt = $pdo-&gt;prepare(''INSERT INTO user (first_name, last_name, birth_day, email, password) VALUES (?,?,?,?,?)'');<br>    $stmt-&gt;execute([$_POST[''first_name''], $_POST[''last_name''], $_POST[''birth_day''], $_POST[''email''], $_POST[''password'']]);<br>    echo ''Пользователь добавлен'';<br>}<br>?&gt;<br>&lt;form method=''post''&gt;<br>Имя: &lt;input name=''first_name''&gt;&lt;br&gt;<br>Фамилия: &lt;input name=''last_name''&gt;&lt;br&gt;<br>Дата рождения: &lt;input type=''date'' name=''birth_day''&gt;&lt;br&gt;<br>Email: &lt;input name=''email''&gt;&lt;br&gt;<br>Пароль: &lt;input type=''password'' name=''password''&gt;&lt;br&gt;<br>&lt;button&gt;Сохранить&lt;/button&gt;<br>&lt;/form&gt;</code></pre>` },
+    { id: 3, question: "3. Форма «Цена от / до» + фильтр товаров", answer: `<pre><code>&lt;?php require ''db.php'';<br>$from = $_GET[''from''] ?? 0;<br>$to = $_GET[''to''] ?? 999999;<br>$stmt = $pdo-&gt;prepare(''SELECT * FROM product WHERE price BETWEEN ? AND ?'');<br>$stmt-&gt;execute([$from, $to]);<br>foreach ($stmt as $p) echo ''&lt;p&gt;{$p[''name'']} — {$p[''price'']} руб.&lt;/p&gt;'';<br>?&gt;<br>&lt;form method=''get''&gt;<br>Цена от: &lt;input name=''from'' value=''&lt;?= $from ?&gt;''&gt;<br>до: &lt;input name=''to'' value=''&lt;?= $to ?&gt;''&gt;<br>&lt;button&gt;Показать&lt;/button&gt;<br>&lt;/form&gt;</code></pre>` },
+    { id: 4, question: "4. Загрузка изображения товара + запись в БД", answer: `<pre><code>&lt;?php require ''db.php'';<br>if ($_SERVER[''REQUEST_METHOD''] === ''POST'') {<br>    $name = $_FILES[''image''][''name''];<br>    $tmp = $_FILES[''image''][''tmp_name''];<br>    $newName = uniqid() . ''_'' . basename($name);<br>    move_uploaded_file($tmp, ''images/'' . $newName);<br>    $stmt = $pdo-&gt;prepare(''UPDATE product SET image = ? WHERE id = ?'');<br>    $stmt-&gt;execute([$newName, (int)$_POST[''id_product'']]);<br>    echo ''Изображение загружено'';<br>}<br>?&gt;<br>&lt;form method=''post'' enctype=''multipart/form-data''&gt;<br>ID продукта: &lt;input name=''id_product''&gt;&lt;br&gt;<br>Изображение: &lt;input type=''file'' name=''image''&gt;&lt;br&gt;<br>&lt;button&gt;Загрузить&lt;/button&gt;<br>&lt;/form&gt;</code></pre>` },
+    { id: 5, question: "5. Форма аутентификации пользователя", answer: `<pre><code>&lt;?php require ''db.php''; session_start();<br>if ($_SERVER[''REQUEST_METHOD''] === ''POST'') {<br>    $stmt = $pdo-&gt;prepare(''SELECT * FROM user WHERE email = ? AND password = ?'');<br>    $stmt-&gt;execute([$_POST[''email''], $_POST[''password'']]);<br>    $u = $stmt-&gt;fetch();<br>    if ($u) { $_SESSION[''user_id''] = $u[''id'']; echo ''Вы вошли''; }<br>    else echo ''Неверный email или пароль'';<br>}<br>?&gt;<br>&lt;form method=''post''&gt;<br>Email: &lt;input name=''email''&gt;&lt;br&gt;<br>Пароль: &lt;input type=''password'' name=''password''&gt;&lt;br&gt;<br>&lt;button&gt;Войти&lt;/button&gt;<br>&lt;/form&gt;</code></pre>` },
+    { id: 6, question: "6. Заказы пользователя по ?id_user=", answer: `<pre><code>&lt;?php require ''db.php'';<br>$id = (int)($_GET[''id_user''] ?? 0);<br>$stmt = $pdo-&gt;prepare(''SELECT uo.*, p.name FROM user_order uo JOIN product p ON p.id = uo.id_product WHERE uo.id_user = ?'');<br>$stmt-&gt;execute([$id]);<br>foreach ($stmt as $o) echo ''&lt;p&gt;{$o[''name'']} — {$o[''count'']} шт., статус: {$o[''status'']}&lt;/p&gt;'';<br>?&gt;</code></pre>` },
+    { id: 7, question: "7. Все пользователи, купившие укроп", answer: `<pre><code>&lt;?php require ''db.php'';<br>$stmt = $pdo-&gt;query(''SELECT DISTINCT u.* FROM user u JOIN user_order uo ON uo.id_user = u.id JOIN product p ON p.id = uo.id_product WHERE p.name = ''Укроп'''');<br>foreach ($stmt as $u) echo ''&lt;p&gt;{$u[''first_name'']} {$u[''last_name'']} — {$u[''email'']}&lt;/p&gt;'';<br>?&gt;</code></pre>` },
+    { id: 8, question: "8. Форма добавления товара", answer: `<pre><code>&lt;?php require ''db.php'';<br>if ($_SERVER[''REQUEST_METHOD''] === ''POST'') {<br>    $stmt = $pdo-&gt;prepare(''INSERT INTO product (name, description, count, price, discount) VALUES (?,?,?,?,?)'');<br>    $stmt-&gt;execute([$_POST[''name''], $_POST[''description''], $_POST[''count''], $_POST[''price''], $_POST[''discount'']]);<br>    echo ''Товар добавлен'';<br>}<br>?&gt;<br>&lt;form method=''post''&gt;<br>Название: &lt;input name=''name''&gt;&lt;br&gt;<br>Описание: &lt;textarea name=''description''&gt;&lt;/textarea&gt;&lt;br&gt;<br>Количество: &lt;input name=''count''&gt;&lt;br&gt;<br>Цена: &lt;input name=''price''&gt;&lt;br&gt;<br>Скидка: &lt;input name=''discount''&gt;&lt;br&gt;<br>&lt;button&gt;Добавить&lt;/button&gt;<br>&lt;/form&gt;</code></pre>` },
+    { id: 9, question: "9. Пользователь, потративший больше всего денег", answer: `<pre><code>&lt;?php require ''db.php'';<br>$sql = ''SELECT u.*, SUM(p.price * uo.count) AS total FROM user u JOIN user_order uo ON uo.id_user = u.id JOIN product p ON p.id = uo.id_product GROUP BY u.id ORDER BY total DESC LIMIT 1'';<br>$u = $pdo-&gt;query($sql)-&gt;fetch(PDO::FETCH_ASSOC);<br>echo ''&lt;p&gt;{$u[''first_name'']} {$u[''last_name'']} — {$u[''email'']}, потратил {$u[''total'']} руб.&lt;/p&gt;'';<br>?&gt;</code></pre>` },
+    { id: 10, question: "10. Вывести все товары", answer: `<pre><code>&lt;?php require ''db.php'';<br>foreach ($pdo-&gt;query(''SELECT * FROM product'') as $p)<br>    echo ''&lt;p&gt;{$p[''name'']} — {$p[''price'']} руб.&lt;/p&gt;'';<br>?&gt;</code></pre>` },
+    { id: 11, question: "11. Удаление товара из корзины по id_user и id_product", answer: `<pre><code>&lt;?php require ''db.php'';<br>$uid = (int)($_GET[''id_user''] ?? 0);<br>$pid = (int)($_GET[''id_product''] ?? 0);<br>$stmt = $pdo-&gt;prepare(''DELETE FROM cart WHERE user_id = ? AND product_id = ?'');<br>$stmt-&gt;execute([$uid, $pid]);<br>echo $stmt-&gt;rowCount() ? ''Удалено'' : ''Ничего не найдено'';<br>?&gt;</code></pre>` },
+    { id: 12, question: "12. Форма добавления товара в корзину", answer: `<pre><code>&lt;?php require ''db.php'';<br>if ($_SERVER[''REQUEST_METHOD''] === ''POST'') {<br>    $stmt = $pdo-&gt;prepare(''INSERT INTO cart (user_id, product_id, count) VALUES (?,?,?)'');<br>    $stmt-&gt;execute([$_POST[''user_id''], $_POST[''product_id''], $_POST[''count'']]);<br>    echo ''Добавлено в корзину'';<br>}<br>?&gt;<br>&lt;form method=''post''&gt;<br>ID пользователя: &lt;input name=''user_id''&gt;&lt;br&gt;<br>ID товара: &lt;input name=''product_id''&gt;&lt;br&gt;<br>Количество: &lt;input name=''count''&gt;&lt;br&gt;<br>&lt;button&gt;Добавить&lt;/button&gt;<br>&lt;/form&gt;</code></pre>` },
+    { id: 13, question: "13. Форма изменения телефона пользователя", answer: `<pre><code>&lt;?php require ''db.php'';<br>if ($_SERVER[''REQUEST_METHOD''] === ''POST'') {<br>    $stmt = $pdo-&gt;prepare(''UPDATE user SET phone = ? WHERE id = ?'');<br>    $stmt-&gt;execute([$_POST[''phone''], $_POST[''id'']]);<br>    echo ''Телефон обновлён'';<br>}<br>?&gt;<br>&lt;form method=''post''&gt;<br>ID пользователя: &lt;input name=''id''&gt;&lt;br&gt;<br>Новый телефон: &lt;input name=''phone''&gt;&lt;br&gt;<br>&lt;button&gt;Сохранить&lt;/button&gt;<br>&lt;/form&gt;</code></pre>` },
+    { id: 14, question: "14. AJAX-проверка уникальности email", answer: `<pre><code>&lt;?php require ''db.php'';<br>$email = $_GET[''email''] ?? '''';<br>$stmt = $pdo-&gt;prepare(''SELECT COUNT(*) FROM user WHERE email = ?'');<br>$stmt-&gt;execute([$email]);<br>echo $stmt-&gt;fetchColumn() ? ''занят'' : ''свободен'';<br>?&gt;</code></pre><pre><code>&lt;input id=''email'' placeholder=''Email''&gt;<br>&lt;span id=''msg''&gt;&lt;/span&gt;<br>&lt;script&gt;<br>email.oninput = () =&gt; {<br>  fetch(''email_check.php?email='' + encodeURIComponent(email.value))<br>    .then(r =&gt; r.text()).then(t =&gt; msg.innerText = t);<br>};<br>&lt;/script&gt;</code></pre>` },
+    { id: 15, question: "15. Отправка списка покупок на email", answer: `<pre><code>&lt;?php require ''db.php'';<br>$uid = (int)($_GET[''id_user''] ?? 0);<br>$stmt = $pdo-&gt;prepare(''SELECT u.email, p.name, uo.count FROM user u JOIN user_order uo ON uo.id_user = u.id JOIN product p ON p.id = uo.id_product WHERE u.id = ?'');<br>$stmt-&gt;execute([$uid]);<br>$rows = $stmt-&gt;fetchAll(PDO::FETCH_ASSOC);<br>if (!$rows) exit(''Нет заказов'');<br>$to = $rows[0][''email''];<br>$body = ''Ваши покупки:'' . "\\n";<br>foreach ($rows as $r) $body .= ''{$r[''name'']} — {$r[''count'']} шт.'' . "\\n";<br>mail($to, ''Список покупок'', $body);<br>echo ''Письмо отправлено на $to'';<br>?&gt;</code></pre>` },
+    { id: 16, question: "16. Письмо с подтверждением email + подтверждение", answer: `<pre><code>&lt;?php require ''db.php'';<br>foreach ($pdo-&gt;query(''SELECT id, email FROM user'') as $u) {<br>    $token = bin2hex(random_bytes(16));<br>    $pdo-&gt;prepare(''UPDATE user SET confirm_token = ? WHERE id = ?'')-&gt;execute([$token, $u[''id'']]);<br>    $link = ''http://mysite1.rus/confirm.php?token=$token'';<br>    mail($u[''email''], ''Подтверждение почты'', ''Ссылка: $link'');<br>}<br>echo ''Письма отправлены'';<br>?&gt;</code></pre><pre><code>&lt;?php require ''db.php'';<br>$token = $_GET[''token''] ?? '''';<br>$stmt = $pdo-&gt;prepare(''UPDATE user SET email_confirmed = 1 WHERE confirm_token = ?'');<br>$stmt-&gt;execute([$token]);<br>echo $stmt-&gt;rowCount() ? ''Почта подтверждена'' : ''Неверный токен'';<br>?&gt;</code></pre>` },
+    { id: 17, question: "17. Нестрогий поиск товаров по ?product_name=", answer: `<pre><code>&lt;?php require ''db.php'';<br>$q = $_GET[''product_name''] ?? '''';<br>$stmt = $pdo-&gt;prepare(''SELECT * FROM product WHERE name LIKE ?'');<br>$stmt-&gt;execute(["%$q%"]);<br>foreach ($stmt as $p) echo ''&lt;p&gt;{$p[''name'']} — {$p[''price'']} руб.&lt;/p&gt;'';<br>?&gt;</code></pre>` },
+    { id: 18, question: "18. Записать случайный токен GET-запросом по ?id_user=", answer: `<pre><code>&lt;?php require ''db.php'';<br>$id = (int)($_GET[''id_user''] ?? 0);<br>$token = bin2hex(random_bytes(16));<br>$pdo-&gt;prepare(''UPDATE user SET token = ? WHERE id = ?'')-&gt;execute([$token, $id]);<br>echo ''Токен для пользователя $id: $token'';<br>?&gt;</code></pre>` },
+    { id: 19, question: "19. Записать token в cookie GET-запросом", answer: `<pre><code>&lt;?php require ''db.php'';<br>$id = (int)($_GET[''id_user''] ?? 0);<br>$stmt = $pdo-&gt;prepare(''SELECT token FROM user WHERE id = ?'');<br>$stmt-&gt;execute([$id]);<br>$token = $stmt-&gt;fetchColumn();<br>setcookie(''token'', $token, time()+86400, ''/'');<br>echo ''Cookie token установлен: $token'';<br>?&gt;</code></pre>` },
+    { id: 20, question: "20. Записать token в сессию и вывести ID сессии", answer: `<pre><code>&lt;?php require ''db.php''; session_start();<br>$id = (int)($_GET[''id_user''] ?? 0);<br>$stmt = $pdo-&gt;prepare(''SELECT token FROM user WHERE id = ?'');<br>$stmt-&gt;execute([$id]);<br>$_SESSION[''token''] = $stmt-&gt;fetchColumn();<br>echo ''ID сессии: '' . session_id() . ''&lt;br&gt;Токен в сессии: '' . $_SESSION[''token''];<br>?&gt;</code></pre>` }
+];
+
+
+        // Состояние приложения
+        let openQuestions = new Set();
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            const questionsContainer = document.getElementById('questions-container');
+            const collapseAllButton = document.getElementById('collapse-all');
+            
+            // Генерируем вопросы на странице
+            questionsData.forEach(q => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-item';
+                questionElement.id = `question-${q.id}`;
+                
+                questionElement.innerHTML = `
+                    <div class="question-header" data-id="${q.id}">
+                        <div class="question-title">${q.question}</div>
+                        <div class="toggle-icon">▼</div>
+                    </div>
+                    <div class="answer-content">
+                        <div class="answer-text">${q.answer}</div>
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionElement);
+            });
+            
+            // Обработчик клика по вопросу
+            document.querySelectorAll('.question-header').forEach(header => {
+                header.addEventListener('click', function() {
+                    const questionId = parseInt(this.getAttribute('data-id'));
+                    const questionElement = document.getElementById(`question-${questionId}`);
+                    
+                    // Переключаем состояние вопроса
+                    if (openQuestions.has(questionId)) {
+                        openQuestions.delete(questionId);
+                        questionElement.classList.remove('active');
+                    } else {
+                        openQuestions.add(questionId);
+                        questionElement.classList.add('active');
+                        
+                        // Прокручиваем к открытому вопросу
+                        questionElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+            
+            // Обработчик кнопки "Свернуть все"
+            collapseAllButton.addEventListener('click', function() {
+                document.querySelectorAll('.question-item.active').forEach(item => {
+                    item.classList.remove('active');
+                });
+                openQuestions.clear();
+            });
+            
+            // Добавляем обработчик для свайпов (для удобства на часах)
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            document.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+            
+            document.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            });
+            
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                const diff = touchStartX - touchEndX;
+                
+                // Свайп влево (следующий вопрос)
+                if (Math.abs(diff) > swipeThreshold) {
+                    if (diff > 0) {
+                        // Свайп влево - открываем следующий вопрос
+                        const allQuestions = Array.from(document.querySelectorAll('.question-item'));
+                        const firstClosed = allQuestions.find(q => !q.classList.contains('active'));
+                        
+                        if (firstClosed) {
+                            const questionId = parseInt(firstClosed.id.split('-')[1]);
+                            firstClosed.classList.add('active');
+                            openQuestions.add(questionId);
+                            firstClosed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
